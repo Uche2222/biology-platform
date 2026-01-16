@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Fun Park | Explore Living Things!</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css for animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Confetti library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <!-- Preload important images -->
+    <link rel="preload" href="https://images.unsplash.com/photo-1534188753412-9f0337d240ff?w=500&h=500&fit=crop&auto=format" as="image">
+    <link rel="preload" href="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&h=500&fit=crop&auto=format" as="image">
+    <link rel="preload" href="https://images.unsplash.com/photo-1512428813834-c702c7702b78?w=500&h=500&fit=crop&auto=format" as="image">
+    <link rel="preload" href="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=500&h=500&fit=crop&auto=format" as="image">
+</head>
+<body>
+    <!-- Audio Elements (Preloaded) -->
+    <audio id="click-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="success-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="celebration-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="animal-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-lion-roar-4-112.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="background-music" loop preload="auto">
+        <source src="https://assets.mixkit.co/music/preview/mixkit-happy-day-583.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Welcome Popup -->
+    <div class="welcome-popup" id="welcomePopup">
+        <div class="popup-content animate__animated animate__bounceIn">
+            <div class="popup-header">
+                <h2><i class="fas fa-seedling"></i> Welcome to Biology Fun Park!</h2>
+            </div>
+            <div class="popup-body">
+                <div class="popup-character">
+                    <img src="https://cdn.pixabay.com/photo/2017/01/31/23/42/animal-2028258_1280.png" 
+                         alt="Buddy Butterfly" 
+                         class="character-animation">
+                </div>
+                <p>Hi Explorer! I'm <strong>Buddy</strong>! Ready to learn about amazing living things?</p>
+                <div class="sound-check">
+                    <p><i class="fas fa-volume-up"></i> Click to test sounds:</p>
+                    <button class="test-sound-btn" onclick="playTestSound()">
+                        <i class="fas fa-play"></i> Test Sound
+                    </button>
+                </div>
+            </div>
+            <div class="popup-footer">
+                <button class="start-btn" onclick="closeWelcomePopup()">
+                    <i class="fas fa-play-circle"></i> Start Exploring!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Animated Header -->
+        <header class="main-header">
+            <div class="logo-container">
+                <div class="logo-animation">
+                    <div class="logo-icon">
+                        <img src="https://cdn.pixabay.com/photo/2017/01/31/23/42/animal-2028258_1280.png" 
+                             alt="Butterfly" 
+                             class="logo-img" 
+                             onerror="this.src='https://cdn.pixabay.com/photo/2017/01/31/23/42/animal-2028258_1280.png'">
+                    </div>
+                    <div class="logo-text">
+                        <h1 class="logo-title">Biology Fun Park</h1>
+                        <p class="logo-subtitle">Where Learning Comes Alive!</p>
+                    </div>
+                    <div class="logo-icon">
+                        <img src="https://cdn.pixabay.com/photo/2012/04/26/19/47/png-42941_1280.png" 
+                             alt="Leaf" 
+                             class="logo-img" 
+                             onerror="this.src='https://cdn.pixabay.com/photo/2012/04/26/19/47/png-42941_1280.png'">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <button class="control-btn music-toggle" onclick="toggleMusic()" aria-label="Toggle background music">
+                    <i class="fas fa-music" id="music-icon"></i>
+                    <span class="control-tooltip">Music: ON</span>
+                </button>
+                <button class="control-btn sound-toggle" onclick="toggleSound()" aria-label="Toggle sound effects">
+                    <i class="fas fa-volume-up" id="sound-icon"></i>
+                    <span class="control-tooltip">Sounds: ON</span>
+                </button>
+                <button class="control-btn accessibility-btn" onclick="toggleAccessibility()" aria-label="Accessibility options">
+                    <i class="fas fa-universal-access"></i>
+                    <span class="control-tooltip">Accessibility</span>
+                </button>
+                <button class="control-btn hint-btn" onclick="showHint()" aria-label="Get a hint">
+                    <i class="fas fa-lightbulb"></i>
+                    <span class="control-tooltip">Hint</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Welcome Section with Animated Character -->
+        <section class="welcome-section">
+            <div class="character-container">
+                <div class="character-avatar animate__animated animate__bounceIn">
+                    <img src="https://cdn.pixabay.com/photo/2017/01/31/23/42/animal-2028258_1280.png" 
+                         alt="Buddy the Butterfly" 
+                         class="character-image" 
+                         onerror="this.src='https://cdn.pixabay.com/photo/2017/01/31/23/42/animal-2028258_1280.png'">
+                </div>
+                <div class="speech-bubble animate__animated animate__fadeInLeft">
+                    <div class="bubble-content">
+                        <p class="bubble-text">Hi Explorer! I'm <span class="highlight">Buddy</span>! Ready for a fun biology adventure?</p>
+                        <div class="bubble-actions">
+                            <button class="bubble-btn" onclick="playWelcomeSound()">
+                                <i class="fas fa-play"></i> Hear My Voice
+                            </button>
+                            <button class="bubble-btn" onclick="showHint()">
+                                <i class="fas fa-lightbulb"></i> Get a Hint
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bubble-tail"></div>
+                </div>
+            </div>
+
+            <div class="welcome-content">
+                <h2 class="welcome-title animate__animated animate__fadeInUp">
+                    <span class="title-icon">🔬</span>
+                    Welcome to the World of Living Things!
+                    <span class="title-icon">🌱</span>
+                </h2>
+                <p class="welcome-description">
+                    Discover amazing animals, growing plants, your incredible body, and tiny microscopic worlds! 
+                    Each adventure has fun games, cool facts, and exciting challenges!
+                </p>
+                <div class="welcome-stats">
+                    <div class="stat-item" onclick="playClickSound()">
+                        <i class="fas fa-gamepad stat-icon"></i>
+                        <span class="stat-count">20+</span>
+                        <span class="stat-label">Fun Games</span>
+                    </div>
+                    <div class="stat-item" onclick="playClickSound()">
+                        <i class="fas fa-star stat-icon"></i>
+                        <span class="stat-count">50+</span>
+                        <span class="stat-label">Achievements</span>
+                    </div>
+                    <div class="stat-item" onclick="playClickSound()">
+                        <i class="fas fa-graduation-cap stat-icon"></i>
+                        <span class="stat-count">100+</span>
+                        <span class="stat-label">Cool Facts</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Topics Grid -->
+        <section class="topics-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-map-signs title-icon"></i>
+                    Choose Your Adventure
+                    <i class="fas fa-map-signs title-icon"></i>
+                </h2>
+                <p class="section-subtitle">Click on any card to start exploring!</p>
+            </div>
+
+            <div class="topics-grid">
+                <!-- Animal Adventures Card -->
+                <div class="topic-card animal-card" onclick="navigateToTopic('animals')">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <img src="https://images.unsplash.com/photo-1534188753412-9f0337d240ff?w=500&h=500&fit=crop&auto=format" 
+                                 alt="Lion" 
+                                 class="card-image"
+                                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1534188753412-9f0337d240ff?w=500&h=500&fit=crop'">
+                        </div>
+                        <div class="card-badge">
+                            <span class="badge-text">Most Popular!</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="fas fa-paw card-title-icon"></i>
+                            Animal Adventures
+                        </h3>
+                        <p class="card-description">
+                            Roar with lions, swing with monkeys, and discover amazing animal friends from around the world!
+                        </p>
+                        <ul class="card-features">
+                            <li><i class="fas fa-check feature-icon"></i> Animal Sound Games</li>
+                            <li><i class="fas fa-check feature-icon"></i> Habitat Explorer</li>
+                            <li><i class="fas fa-check feature-icon"></i> Baby Animal Match</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <div class="progress-container">
+                            <div class="progress-label">Your Progress</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill animal-progress" style="width: 75%"></div>
+                            </div>
+                            <div class="progress-text">15/20 Activities</div>
+                        </div>
+                        <button class="card-action-btn" onclick="playAnimalSound(event)">
+                            <i class="fas fa-play-circle"></i> Try a Sound!
+                        </button>
+                    </div>
+                    <div class="card-sparkle"></div>
+                </div>
+
+                <!-- Plant Playground Card -->
+                <div class="topic-card plant-card" onclick="navigateToTopic('plants')">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&h=500&fit=crop&auto=format" 
+                                 alt="Flowers" 
+                                 class="card-image"
+                                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&h=500&fit=crop'">
+                        </div>
+                        <div class="card-badge">
+                            <span class="badge-text">Interactive!</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="fas fa-leaf card-title-icon"></i>
+                            Plant Playground
+                        </h3>
+                        <p class="card-description">
+                            Grow your own garden, learn about photosynthesis, and discover how plants help us breathe!
+                        </p>
+                        <ul class="card-features">
+                            <li><i class="fas fa-check feature-icon"></i> Virtual Garden</li>
+                            <li><i class="fas fa-check feature-icon"></i> Growth Simulator</li>
+                            <li><i class="fas fa-check feature-icon"></i> Flower Parts Game</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <div class="progress-container">
+                            <div class="progress-label">Your Progress</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill plant-progress" style="width: 45%"></div>
+                            </div>
+                            <div class="progress-text">9/20 Activities</div>
+                        </div>
+                        <button class="card-action-btn" onclick="playPlantSound(event)">
+                            <i class="fas fa-seedling"></i> Watch Me Grow!
+                        </button>
+                    </div>
+                    <div class="card-sparkle"></div>
+                </div>
+
+                <!-- My Amazing Body Card -->
+                <div class="topic-card body-card" onclick="navigateToTopic('body')">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <img src="https://images.unsplash.com/photo-1512428813834-c702c7702b78?w=500&h=500&fit=crop&auto=format" 
+                                 alt="Happy Child" 
+                                 class="card-image"
+                                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1512428813834-c702c7702b78?w=500&h=500&fit=crop'">
+                        </div>
+                        <div class="card-badge">
+                            <span class="badge-text">NEW!</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="fas fa-heartbeat card-title-icon"></i>
+                            My Amazing Body
+                        </h3>
+                        <p class="card-description">
+                            Explore your skeleton, learn about your brain, and discover how your amazing body works!
+                        </p>
+                        <ul class="card-features">
+                            <li><i class="fas fa-check feature-icon"></i> Body Parts Explorer</li>
+                            <li><i class="fas fa-check feature-icon"></i> Heart Beat Game</li>
+                            <li><i class="fas fa-check feature-icon"></i> Digestive System Fun</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <div class="progress-container">
+                            <div class="progress-label">Your Progress</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill body-progress" style="width: 30%"></div>
+                            </div>
+                            <div class="progress-text">6/20 Activities</div>
+                        </div>
+                        <button class="card-action-btn" onclick="playBodySound(event)">
+                            <i class="fas fa-stethoscope"></i> Hear Heartbeat!
+                        </button>
+                    </div>
+                    <div class="card-sparkle"></div>
+                </div>
+
+                <!-- Tiny World Explorers Card -->
+                <div class="topic-card microbe-card" onclick="navigateToTopic('microbes')">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=500&h=500&fit=crop&auto=format" 
+                                 alt="Microscope" 
+                                 class="card-image"
+                                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=500&h=500&fit=crop'">
+                        </div>
+                        <div class="card-badge">
+                            <span class="badge-text">Secret World!</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="fas fa-microscope card-title-icon"></i>
+                            Tiny World Explorers
+                        </h3>
+                        <p class="card-description">
+                            Zoom into a microscopic world! Discover bacteria, viruses, and tiny creatures invisible to the eye!
+                        </p>
+                        <ul class="card-features">
+                            <li><i class="fas fa-check feature-icon"></i> Virtual Microscope</li>
+                            <li><i class="fas fa-check feature-icon"></i> Germ Buster Game</li>
+                            <li><i class="fas fa-check feature-icon"></i> Microbe Matching</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <div class="progress-container">
+                            <div class="progress-label">Your Progress</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill microbe-progress" style="width: 60%"></div>
+                            </div>
+                            <div class="progress-text">12/20 Activities</div>
+                        </div>
+                        <button class="card-action-btn" onclick="playMicrobeSound(event)">
+                            <i class="fas fa-virus"></i> See Microbes!
+                        </button>
+                    </div>
+                    <div class="card-sparkle"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Garden -->
+        <section class="progress-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-seedling title-icon"></i>
+                    Your Progress Garden
+                    <i class="fas fa-seedling title-icon"></i>
+                </h2>
+                <p class="section-subtitle">Watch your garden grow as you learn!</p>
+            </div>
+
+            <div class="garden-container">
+                <div class="garden-visual">
+                    <div class="garden-background">
+                        <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&h=400&fit=crop&auto=format" 
+                             alt="Grass background" 
+                             class="garden-bg"
+                             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&h=400&fit=crop'">
+                    </div>
+                    <div class="garden-plants">
+                        <div class="plant animal-plant" style="height: 75%">
+                            <img src="https://cdn.pixabay.com/photo/2017/01/31/23/42/animal-2028258_1280.png" 
+                                 alt="Animal plant" 
+                                 class="plant-image"
+                                 onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2017/01/31/23/42/animal-2028258_1280.png'">
+                            <div class="plant-growth" style="height: 75%"></div>
+                        </div>
+                        <div class="plant plant-plant" style="height: 45%">
+                            <img src="https://cdn.pixabay.com/photo/2012/04/26/19/47/png-42941_1280.png" 
+                                 alt="Plant" 
+                                 class="plant-image"
+                                 onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2012/04/26/19/47/png-42941_1280.png'">
+                            <div class="plant-growth" style="height: 45%"></div>
+                        </div>
+                        <div class="plant body-plant" style="height: 30%">
+                            <img src="https://cdn.pixabay.com/photo/2017/01/31/23/09/icon-2028689_1280.png" 
+                                 alt="Body" 
+                                 class="plant-image"
+                                 onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2017/01/31/23/09/icon-2028689_1280.png'">
+                            <div class="plant-growth" style="height: 30%"></div>
+                        </div>
+                        <div class="plant microbe-plant" style="height: 60%">
+                            <img src="https://cdn.pixabay.com/photo/2016/03/31/20/51/blood-1295847_1280.png" 
+                                 alt="Microbe" 
+                                 class="plant-image"
+                                 onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2016/03/31/20/51/blood-1295847_1280.png'">
+                            <div class="plant-growth" style="height: 60%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="garden-stats">
+                    <div class="stat-card" onclick="playClickSound()">
+                        <div class="stat-icon-container">
+                            <i class="fas fa-trophy stat-main-icon"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-title">Total Progress</h3>
+                            <div class="stat-value">52%</div>
+                            <div class="stat-detail">42/80 Activities</div>
+                        </div>
+                    </div>
+
+                    <div class="achievement-list">
+                        <h4 class="achievement-title">
+                            <i class="fas fa-award"></i>
+                            Your Achievements
+                        </h4>
+                        <div class="achievement-badges">
+                            <span class="badge badge-gold" onclick="playClickSound()">
+                                <i class="fas fa-star"></i>
+                                Explorer
+                            </span>
+                            <span class="badge badge-silver" onclick="playClickSound()">
+                                <i class="fas fa-seedling"></i>
+                                Gardener
+                            </span>
+                            <span class="badge badge-bronze" onclick="playClickSound()">
+                                <i class="fas fa-paw"></i>
+                                Animal Friend
+                            </span>
+                            <span class="badge badge-purple" onclick="playClickSound()">
+                                <i class="fas fa-brain"></i>
+                                Brainiac
+                            </span>
+                        </div>
+                    </div>
+
+                    <button class="garden-action-btn" onclick="celebrateProgress()">
+                        <i class="fas fa-fireworks"></i>
+                        Celebrate My Progress!
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Game -->
+        <section class="featured-game">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-gamepad title-icon"></i>
+                    Try a Quick Game!
+                    <i class="fas fa-gamepad title-icon"></i>
+                </h2>
+                <p class="section-subtitle">Match the animal with its sound!</p>
+            </div>
+
+            <div class="game-container">
+                <div class="game-card">
+                    <div class="game-header">
+                        <h3 class="game-title">Animal Sound Match</h3>
+                        <div class="game-score">
+                            <i class="fas fa-star score-icon"></i>
+                            <span class="score-value" id="game-score">0/3</span>
+                        </div>
+                    </div>
+
+                    <div class="game-grid">
+                        <div class="game-item" onclick="playGameSound('lion', this)">
+                            <img src="https://images.unsplash.com/photo-1534188753412-9f0337d240ff?w=400&h=300&fit=crop&auto=format" 
+                                 alt="Lion" 
+                                 class="game-image"
+                                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1534188753412-9f0337d240ff?w=400&h=300&fit=crop'">
+                            <div class="game-overlay">Click to hear!</div>
+                            <div class="animal-name">Lion</div>
+                        </div>
+                        <div class="game-item" onclick="playGameSound('elephant', this)">
+                            <img src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=400&h=300&fit=crop&auto=format" 
+                                 alt="Elephant" 
+                                 class="game-image"
+                                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=400&h=300&fit=crop'">
+                            <div class="game-overlay">Click to hear!</div>
+                            <div class="animal-name">Elephant</div>
+                        </div>
+                        <div class="game-item" onclick="playGameSound('bird', this)">
+                            <img src="https://images.unsplash.com/photo-1522926193341-e9ffd686c60f?w=400&h=300&fit=crop&auto=format" 
+                                 alt="Bird" 
+                                 class="game-image"
+                                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522926193341-e9ffd686c60f?w=400&h=300&fit=crop'">
+                            <div class="game-overlay">Click to hear!</div>
+                            <div class="animal-name">Bird</div>
+                        </div>
+                    </div>
+
+                    <div class="game-controls">
+                        <button class="game-btn play-btn" onclick="startGame()">
+                            <i class="fas fa-play"></i> Play Game
+                        </button>
+                        <button class="game-btn hint-btn" onclick="showGameHint()">
+                            <i class="fas fa-lightbulb"></i> Need Help?
+                        </button>
+                        <button class="game-btn reset-btn" onclick="resetGame()">
+                            <i class="fas fa-redo"></i> Try Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="footer-title">
+                        <img src="https://cdn.pixabay.com/photo/2017/01/31/23/42/animal-2028258_1280.png" 
+                             alt="Butterfly" 
+                             class="footer-logo"
+                             onerror="this.onerror=null;this.src='https://cdn.pixabay.com/photo/2017/01/31/23/42/animal-2028258_1280.png'">
+                        Biology Fun Park
+                    </h3>
+                    <p class="footer-description">
+                        Making biology fun and exciting for young explorers since 2024!
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" onclick="playSocialSound()">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" class="social-link" onclick="playSocialSound()">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link" onclick="playSocialSound()">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-link" onclick="playSocialSound()">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="showParentGuide(event)"><i class="fas fa-user-friends"></i> For Parents</a></li>
+                        <li><a href="#" onclick="showTeacherResources(event)"><i class="fas fa-chalkboard-teacher"></i> For Teachers</a></li>
+                        <li><a href="#" onclick="showSafetyInfo(event)"><i class="fas fa-shield-alt"></i> Safety Guide</a></li>
+                        <li><a href="#" onclick="showPrintableActivities(event)"><i class="fas fa-print"></i> Printables</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Learning Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="showAnimalFacts(event)"><i class="fas fa-paw"></i> Animal Facts</a></li>
+                        <li><a href="#" onclick="showPlantFacts(event)"><i class="fas fa-leaf"></i> Plant Facts</a></li>
+                        <li><a href="#" onclick="showBodyFacts(event)"><i class="fas fa-heart"></i> Body Facts</a></li>
+                        <li><a href="#" onclick="showMicrobeFacts(event)"><i class="fas fa-microscope"></i> Microbe Facts</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-subtitle">Contact & Support</h4>
+                    <div class="contact-info">
+                        <p><i class="fas fa-envelope"></i> help@biologyfunpark.com</p>
+                        <p><i class="fas fa-phone"></i> +1 (800) KID-BIO</p>
+                        <p><i class="fas fa-clock"></i> Support: 9 AM - 5 PM EST</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="copyright">
+                    <p>© 2024-2026 Biology Fun Park. All educational content is free for classroom use.</p>
+                    <p>Images from Unsplash & Pixabay | Sounds from Mixkit</p>
+                </div>
+                <div class="footer-legal">
+                    <a href="#" onclick="showPrivacyPolicy(event)">Privacy Policy</a>
+                    <a href="#" onclick="showTerms(event)">Terms of Use</a>
+                    <a href="#" onclick="showAbout(event)">About Us</a>
+                    <a href="#" onclick="showCredits(event)">Credits</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Celebration Overlay -->
+        <div class="celebration-overlay" id="celebration-overlay">
+            <div class="celebration-content">
+                <div class="celebration-icon">🎉</div>
+                <h2 class="celebration-title">Amazing Job!</h2>
+                <p class="celebration-message">You're learning so much! Keep exploring!</p>
+                <button class="celebration-btn" onclick="closeCelebration()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+
+        <!-- Notification Container -->
+        <div id="notification-container"></div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="script.js"></script>
+    <script src="sounds.js"></script>
+    <script src="games.js"></script>
+</body>
+</html>
